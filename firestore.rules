@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow public read for now, restrict later
+    match /{document=**} {
+      allow read: if true;
+      allow write: if false; // No public writes for security
+    }
+    
+    // AI conversations can be written by server (Functions)
+    match /ai_conversations/{conversationId} {
+      allow read: if true;
+      allow write: if request.auth != null || request.resource.data.ip != null;
+    }
+    
+    // User data (future feature)
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
